@@ -7,20 +7,25 @@
     "start": "expo start",
     "ios": "expo run:ios",
     "android": "expo run:android",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
+    "drizzle-orm": "^0.45.4",
     "expo": "^58.1.4",
     "expo-constants": "^58.0.16",
     "expo-linking": "^58.0.17",
     "expo-router": "^58.1.1",
+    "expo-sqlite": "~58.0.19",
     "react": "19.3.0",
     "react-native": "0.88.2",
     "react-native-safe-area-context": "^5.11.1",
-    "react-native-screens": "^4.31.0"
+    "react-native-screens": "^4.31.0",
+    "reminder-engine": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   }
 }
