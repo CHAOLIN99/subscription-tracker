@@ -1,6 +1,6 @@
 # Subscription & Trial Tracker — Build Plan
 
-*Project #1 from "Top 20 Simple Software Ideas". Plan written 2026-12-21.*
+_Project #1 from "Top 20 Simple Software Ideas". Plan written 2026-12-21._
 
 ## 1. Goal
 
@@ -14,14 +14,14 @@ A phone app for **iOS and Android** that stops people paying for subscriptions t
 
 ## 2. Key decisions
 
-| Decision | Choice | Why |
-|---|---|---|
-| Cross-platform framework | **React Native with Expo** (TypeScript) | One codebase for iOS and Android. TypeScript carries over to project #2 (Next.js), so the reminder engine can be shared. EAS builds iOS apps in the cloud. |
-| Where data lives | **On the device** (SQLite through `expo-sqlite` + Drizzle ORM) | Works offline, needs no server or login, and lets the store listing say "Data not collected", which is a selling point. Cloud sync can come later. |
-| Reminders | **Local scheduled notifications** (`expo-notifications`) | No push server needed, and reminders still fire with no internet. |
-| Navigation | Expo Router | File-based routes, the default in Expo. |
-| Testing | Vitest for the engine; Maestro for end-to-end flows on both platforms | The engine is pure logic, so it can be tested heavily. Maestro runs the same flow file on iOS and Android. |
-| Builds & distribution | EAS Build + EAS Submit | Builds iOS without fighting Xcode signing by hand; uploads to TestFlight and Play. |
+| Decision                 | Choice                                                                | Why                                                                                                                                                        |
+| ------------------------ | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cross-platform framework | **React Native with Expo** (TypeScript)                               | One codebase for iOS and Android. TypeScript carries over to project #2 (Next.js), so the reminder engine can be shared. EAS builds iOS apps in the cloud. |
+| Where data lives         | **On the device** (SQLite through `expo-sqlite` + Drizzle ORM)        | Works offline, needs no server or login, and lets the store listing say "Data not collected", which is a selling point. Cloud sync can come later.         |
+| Reminders                | **Local scheduled notifications** (`expo-notifications`)              | No push server needed, and reminders still fire with no internet.                                                                                          |
+| Navigation               | Expo Router                                                           | File-based routes, the default in Expo.                                                                                                                    |
+| Testing                  | Vitest for the engine; Maestro for end-to-end flows on both platforms | The engine is pure logic, so it can be tested heavily. Maestro runs the same flow file on iOS and Android.                                                 |
+| Builds & distribution    | EAS Build + EAS Submit                                                | Builds iOS without fighting Xcode signing by hand; uploads to TestFlight and Play.                                                                         |
 
 **Not in the MVP:** bank or email import, cloud sync, accounts, payments for "Pro".
 
@@ -55,22 +55,22 @@ subscription-tracker/
 ```ts
 type Subscription = {
   id: string;
-  name: string;                 // "Netflix"
-  priceMinor: number;           // money in cents (1599 = $15.99), never floats
-  currency: string;             // "USD"
+  name: string; // "Netflix"
+  priceMinor: number; // money in cents (1599 = $15.99), never floats
+  currency: string; // "USD"
   cycle: { unit: 'day' | 'week' | 'month' | 'year'; every: number }; // every 1 month, every 3 months…
-  firstChargeDate: string;      // "2026-01-31", date only, no time zone
-  trialEndDate?: string;        // set when it is a free trial
+  firstChargeDate: string; // "2026-01-31", date only, no time zone
+  trialEndDate?: string; // set when it is a free trial
   cancelUrl?: string;
-  category?: string;            // Streaming, Software, Fitness…
+  category?: string; // Streaming, Software, Fitness…
   status: 'active' | 'cancelled';
-  remindDaysBefore: number[];   // default [3, 1]
+  remindDaysBefore: number[]; // default [3, 1]
   notes?: string;
   createdAt: string;
 };
 
 type Settings = {
-  reminderTime: string;         // "09:00" in local time
+  reminderTime: string; // "09:00" in local time
   defaultRemindDaysBefore: number[];
   displayCurrency: string;
 };
@@ -89,6 +89,7 @@ Pure functions with no I/O, so they are easy to test:
 - `monthlyTotal(subs)` → yearly plans divided by 12 and weekly plans × 52 / 12, grouped by currency.
 
 **Edge cases that need tests:**
+
 - A monthly plan that started on Jan 31 → Feb 28 (or Feb 29), then Mar 31. Clamp to the month's last day, but keep the original day of month.
 - A yearly plan that started on Feb 29.
 - A reminder date that has already passed (added the day before the charge) → skip it, don't fire it late.
@@ -100,16 +101,17 @@ Pure functions with no I/O, so they are easy to test:
 
 ## 6. Platform constraints (iOS vs Android)
 
-| Issue | Platform | Plan |
-|---|---|---|
-| Only **64 pending local notifications** allowed | iOS | Schedule only the nearest ~60 reminders. Reschedule everything whenever the app opens, data changes, or the background task runs. |
-| Notification permission must be requested at runtime | iOS, and Android 13+ | Ask after the user adds their first subscription, with a short explanation of why. Don't ask on first launch. |
-| Exact alarms restricted | Android 12+ | A reminder that fires a few minutes late is fine, so use normal (inexact) scheduled notifications and avoid the exact-alarm permission. |
-| Notification channels required | Android | Create a "Renewal reminders" channel. |
-| Background refresh is best-effort | Both | Use `expo-background-task` to reschedule, but never rely on it. Rescheduling when the app opens is the main mechanism. |
-| Developer accounts | Both | Apple Developer Program costs $99/yr (needed for TestFlight). Google Play costs $25 once. Weekends 1–2 can use the simulators, so the costs come at the end. |
+| Issue                                                | Platform             | Plan                                                                                                                                                         |
+| ---------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Only **64 pending local notifications** allowed      | iOS                  | Schedule only the nearest ~60 reminders. Reschedule everything whenever the app opens, data changes, or the background task runs.                            |
+| Notification permission must be requested at runtime | iOS, and Android 13+ | Ask after the user adds their first subscription, with a short explanation of why. Don't ask on first launch.                                                |
+| Exact alarms restricted                              | Android 12+          | A reminder that fires a few minutes late is fine, so use normal (inexact) scheduled notifications and avoid the exact-alarm permission.                      |
+| Notification channels required                       | Android              | Create a "Renewal reminders" channel.                                                                                                                        |
+| Background refresh is best-effort                    | Both                 | Use `expo-background-task` to reschedule, but never rely on it. Rescheduling when the app opens is the main mechanism.                                       |
+| Developer accounts                                   | Both                 | Apple Developer Program costs $99/yr (needed for TestFlight). Google Play costs $25 once. Weekends 1–2 can use the simulators, so the costs come at the end. |
 
 **Rescheduling algorithm** (`syncNotifications()`):
+
 1. Load active subscriptions and settings.
 2. `upcomingReminders(..., horizonDays: 90)` → take the first 60.
 3. Cancel all scheduled notifications, then schedule the new list, with IDs built from `subId + date`.
@@ -131,17 +133,20 @@ Accessibility: support Dynamic Type and font scaling, label buttons for screen r
 ## 8. Milestones
 
 ### Weekend 0: setup (≈3 h)
-- [ ] Create the monorepo, the Expo app and the `reminder-engine` package
-- [ ] Set up TypeScript strict mode, ESLint, Prettier, Vitest, knip (dead code), jscpd (duplication) and `scripts/check-agent-docs.sh`, all run by `pnpm verify`
-- [ ] App runs on the iOS Simulator and an Android emulator
-- [ ] GitHub repo, with CI that runs lint and engine tests *(only if the repo is public. For a private repo, test locally)*
+
+- [x] Create the monorepo, the Expo app and the `reminder-engine` package
+- [x] Set up TypeScript strict mode, ESLint, Prettier, Vitest, knip (dead code), jscpd (duplication) and `scripts/check-agent-docs.sh`, all run by `pnpm verify`
+- [x] App runs on the iOS Simulator and an Android emulator
+- [x] GitHub repo, with CI that runs lint and engine tests _(only if the repo is public. For a private repo, test locally)_
 
 ### Weekend 1: core logic + data (≈12 h)
+
 - [ ] Engine: `nextChargeDate`, `upcomingReminders`, `monthlyTotal`, tests for every edge case in §5
 - [ ] SQLite schema + migrations; CRUD for subscriptions and settings
 - [ ] Home, Add/Edit and Detail screens working with real data
 
 ### Weekend 2: reminders + polish + ship (≈12 h)
+
 - [ ] `syncNotifications()` + permission flow + Android channel
 - [ ] Background task for rescheduling
 - [ ] Settings screen, CSV/JSON export, presets, empty states, dark mode
@@ -150,6 +155,7 @@ Accessibility: support Dynamic Type and font scaling, label buttons for screen r
 - [ ] README case study, screenshots, a 30-second demo video
 
 ### Later (v1.1+)
+
 - Home-screen widget ("$84/mo · Spotify renews tomorrow")
 - A one-time "Pro" unlock ($3–$5) through RevenueCat: unlimited items, custom categories, themes
 - Optional iCloud / Google Drive backup

@@ -1,0 +1,14 @@
+import type { ExpoConfig } from 'expo/config';
+
+const config: ExpoConfig = {
+  name: 'Subscription Tracker',
+  slug: 'subscription-tracker',
+  version: '1.0.0',
+  scheme: 'subscription-tracker',
+  orientation: 'portrait',
+  ios: { bundleIdentifier: 'io.github.chaolin99.subscriptiontracker' },
+  android: { package: 'io.github.chaolin99.subscriptiontracker' },
+  plugins: ['expo-router'],
+};
+
+export default config;
