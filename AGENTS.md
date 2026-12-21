@@ -8,18 +8,18 @@ Agent instructions (`CLAUDE.md` is a symlink to this file). Budget: 80 lines, ch
 
 Subscription and free-trial tracker for **iOS and Android**: React Native + Expo, TypeScript strict. Offline-first: SQLite on the device, no account, no server, reminders are local scheduled notifications.
 
-**Status:** planning; not scaffolded yet (Weekend 0 in `PLAN.md`). When it is, replace the planned commands with the real scripts and remove this line.
-
-## Commands (planned)
+## Commands
 
 ```bash
 pnpm install                              # pnpm workspaces, not npm or yarn
 pnpm verify                               # typecheck + lint + format + tests + dead code + duplication + agent-docs budget. Before every commit.
 pnpm --filter reminder-engine test        # Vitest, engine only (fast, no simulator)
 pnpm --filter mobile start                # Expo dev server; i (iOS) or a (Android)
+pnpm --filter mobile ios                  # native build + run on the iOS Simulator (needs Xcode, CocoaPods)
+pnpm --filter mobile android              # native build + run on an Android emulator (needs ANDROID_HOME)
 pnpm --filter mobile typecheck            # tsc --noEmit; Metro does not type check
 npx expo-doctor                           # after changing any dependency
-maestro test apps/mobile/e2e              # end-to-end, same flows on both platforms
+maestro test apps/mobile/e2e              # end-to-end, same flows on both platforms (from Weekend 2)
 sh scripts/deep-clean-due.sh              # merged PRs since the last deep clean
 ```
 
@@ -39,6 +39,7 @@ Layout: `apps/mobile/` (Expo Router screens in `app/`, `src/db`, `src/notificati
 - Android 12+: never request `SCHEDULE_EXACT_ALARM`; a few minutes late is fine. Create the "Renewal reminders" channel before scheduling.
 - Notification permission (iOS, Android 13+): ask after the first subscription is added, with a reason, never on first launch.
 - Month-end: a plan started on the 31st clamps to the month's last day but keeps 31 as its anchor (Jan 31 → Feb 28 → Mar 31). Feb 29 yearly plans renew Feb 28 in non-leap years.
+- Android 17 debug builds ask for local-network access to reach Metro. Decline it; use `adb reverse tcp:<port> tcp:<port>` and Dev Settings → debug server host `localhost:<port>`.
 - `ios/` and `android/` come from `npx expo prebuild` and are gitignored; native config goes in `app.config.ts`.
 
 ## Conventions
@@ -60,8 +61,13 @@ Default tiers come from the owner's global playbook (`~/Desktop/agent-playbook.m
 - Least code that does the task: no unrequested features, no abstractions for one-time code, no handling for cases that can't happen. Search for an existing helper first; match the surrounding style.
 - Comments explain why; no history narration ("now", "fixed", "Step 1"). Delete dead code and docs that no longer match.
 - Never weaken or delete a test, lint rule or check to make it pass; never `--no-verify`.
-- One change per PR, with the template: verification receipts, what was NOT checked, AI assistance.
-- Do not add features marked "Later" in `PLAN.md` without asking.
+
+## Merging: one step = one PR
+
+- Work through `PLAN.md` one checklist step at a time: one branch and one PR per step, each started from the merged `main`.
+- Before merging, clean the PR's own diff: comments that restate the code or narrate history, dead code, duplicates, unused deps. Rerun `pnpm verify`.
+- Merge only when `pnpm verify` and CI pass and a separate reviewer agent approved. Always squash merge: `gh pr merge --squash --delete-branch` (the repo allows nothing else).
+- PR body follows the template: verification receipts, what was NOT checked, AI assistance.
 
 ## Deep clean (every 5 merged PRs)
 

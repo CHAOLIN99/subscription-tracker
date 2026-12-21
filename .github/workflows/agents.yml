@@ -3,10 +3,22 @@ name: Agent instructions
 
 on:
   pull_request:
-    paths: ['AGENTS.md', 'CLAUDE.md', 'scripts/check-agent-docs.sh', '.github/workflows/agents.yml']
+    paths:
+      [
+        'AGENTS.md',
+        'CLAUDE.md',
+        'scripts/check-agent-docs.sh',
+        '.github/workflows/agents.yml',
+      ]
   push:
     branches: [main]
-    paths: ['AGENTS.md', 'CLAUDE.md', 'scripts/check-agent-docs.sh', '.github/workflows/agents.yml']
+    paths:
+      [
+        'AGENTS.md',
+        'CLAUDE.md',
+        'scripts/check-agent-docs.sh',
+        '.github/workflows/agents.yml',
+      ]
 
 permissions:
   contents: read

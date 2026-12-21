@@ -1,0 +1,24 @@
+{
+  "name": "subscription-tracker",
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm knip && pnpm duplication && sh scripts/check-agent-docs.sh",
+    "typecheck": "pnpm -r --workspace-concurrency=1 run typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm -r --if-present test",
+    "knip": "knip",
+    "duplication": "jscpd"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "jscpd": "^5.4.4",
+    "knip": "^6.57.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}
