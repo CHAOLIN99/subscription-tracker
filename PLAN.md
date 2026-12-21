@@ -132,7 +132,7 @@ Accessibility: support Dynamic Type and font scaling, label buttons for screen r
 
 ### Weekend 0: setup (≈3 h)
 - [ ] Create the monorepo, the Expo app and the `reminder-engine` package
-- [ ] Set up TypeScript strict mode, ESLint, Prettier and Vitest
+- [ ] Set up TypeScript strict mode, ESLint, Prettier, Vitest, knip (dead code), jscpd (duplication) and `scripts/check-agent-docs.sh`, all run by `pnpm verify`
 - [ ] App runs on the iOS Simulator and an Android emulator
 - [ ] GitHub repo, with CI that runs lint and engine tests *(only if the repo is public. For a private repo, test locally)*
 

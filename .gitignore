@@ -16,3 +16,4 @@ android/
 .DS_Store
 npm-debug.*
 yarn-error.*
+.omc/
