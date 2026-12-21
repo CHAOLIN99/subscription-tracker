@@ -86,7 +86,7 @@ Pure functions with no I/O, so they are easy to test:
 
 - `nextChargeDate(sub, today)` → the next date the user will be charged.
 - `upcomingReminders(subs, settings, today, horizonDays)` → a sorted list of `{ subId, fireAt, kind: 'renewal' | 'trial-end', daysBefore }`.
-- `monthlyTotal(subs)` → yearly plans divided by 12 and weekly plans × 52 / 12, grouped by currency.
+- `monthlyTotal(subs)` → yearly plans divided by 12, weekly plans × 52 / 12 and daily plans × 365 / 12, grouped by currency.
 
 **Edge cases that need tests:**
 
@@ -141,7 +141,7 @@ Accessibility: support Dynamic Type and font scaling, label buttons for screen r
 
 ### Weekend 1: core logic + data (≈12 h)
 
-- [ ] Engine: `nextChargeDate`, `upcomingReminders`, `monthlyTotal`, tests for every edge case in §5
+- [x] Engine: `nextChargeDate`, `upcomingReminders`, `monthlyTotal`, tests for every edge case in §5
 - [ ] SQLite schema + migrations; CRUD for subscriptions and settings
 - [ ] Home, Add/Edit and Detail screens working with real data
 
