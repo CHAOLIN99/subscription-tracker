@@ -1,6 +1,13 @@
 {
-  "path": ["apps/mobile/app", "apps/mobile/src", "packages/reminder-engine"],
-  "ignore": ["**/node_modules/**", "**/*.config.ts"],
+  "path": ["apps/mobile", "packages/reminder-engine"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/ios/**",
+    "**/android/**",
+    "**/.expo/**",
+    "**/*.config.ts",
+    "**/*.d.ts"
+  ],
   "format": ["typescript", "tsx"],
   "minLines": 8,
   "threshold": 0,

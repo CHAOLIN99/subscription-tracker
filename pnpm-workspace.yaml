@@ -3,7 +3,6 @@ packages:
   - packages/*
 
 overrides:
-  # Transitive deps (e.g. via react-native-screens) pull @react-native/metro-config 0.89 and
-  # react-dom 19.3.1; keep both on the versions matching RN 0.88.2 and React 19.3.0.
+  # Transitive deps pull newer versions; keep these matching the app's react-native and react.
   '@react-native/metro-config': 0.88.2
   react-dom: 19.3.0

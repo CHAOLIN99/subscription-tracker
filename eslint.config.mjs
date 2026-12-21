@@ -3,7 +3,14 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/', '**/dist/', '**/.expo/', '**/coverage/'],
+    ignores: [
+      '**/node_modules/',
+      '**/dist/',
+      '**/.expo/',
+      '**/coverage/',
+      '**/ios/',
+      '**/android/',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
