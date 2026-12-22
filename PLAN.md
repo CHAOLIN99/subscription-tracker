@@ -150,7 +150,7 @@ Accessibility: support Dynamic Type and font scaling, label buttons for screen r
 - [x] `syncNotifications()` + permission flow + Android channel
 - [x] Background task for rescheduling
 - [x] Settings screen, CSV/JSON export, presets, empty states, dark mode
-- [ ] Maestro flow: add a trial, check the reminder is scheduled, mark it cancelled
+- [x] Maestro flow: add a trial, check the reminder is scheduled, mark it cancelled
 - [ ] EAS builds → TestFlight + Play internal testing
 - [ ] README case study, screenshots, a 30-second demo video
 

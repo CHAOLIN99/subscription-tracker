@@ -134,6 +134,7 @@ function Form(props: { existing?: Subscription; settings: Settings }) {
   const renderField = (f: Field) => (
     <TextField
       key={f.key}
+      testID={f.key}
       label={f.label}
       value={values[f.key]}
       onChangeText={(text) => {

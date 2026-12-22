@@ -19,11 +19,11 @@ pnpm --filter mobile ios                  # native build + run on the iOS Simula
 pnpm --filter mobile android              # native build + run on an Android emulator (needs ANDROID_HOME)
 pnpm --filter mobile typecheck            # tsc --noEmit; Metro does not type check
 npx expo-doctor                           # after changing any dependency
-maestro test apps/mobile/e2e              # end-to-end, same flows on both platforms (from Weekend 2)
+pnpm --filter mobile e2e                  # Maestro, same flows on both platforms; needs a booted device, not in verify
 sh scripts/deep-clean-due.sh              # merged PRs since the last deep clean
 ```
 
-Layout: `apps/mobile/` (Expo Router screens in `app/`, `src/db`; `src/notifications`; `e2e/` arrives in Weekend 2) and `packages/reminder-engine/` (pure TypeScript: recurrence, reminders, totals).
+Layout: `apps/mobile/` (Expo Router screens in `app/`, `src/db`; `src/notifications`; `e2e/` Maestro flows) and `packages/reminder-engine/` (pure TypeScript: recurrence, reminders, totals).
 
 ## Architecture rules
 
