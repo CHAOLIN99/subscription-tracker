@@ -1,0 +1,54 @@
+appId: io.github.chaolin99.subscriptiontracker
+---
+- tapOn:
+    text: Add subscription
+    index: 0
+- runFlow:
+    when:
+      true: ${PRESET != ''}
+    commands:
+      - tapOn: Fill in ${PRESET}
+- runFlow:
+    when:
+      true: ${PRESET == ''}
+    commands:
+      - tapOn:
+          id: name
+      - inputText: ${NAME}
+- tapOn:
+    id: price
+- inputText: ${PRICE}
+- scrollUntilVisible:
+    element:
+      id: firstChargeDate
+- tapOn:
+    id: firstChargeDate
+- inputText: ${DATE}
+- runFlow:
+    when:
+      true: ${TRIAL != ''}
+    commands:
+      - tapOn:
+          id: trialEndDate
+      - inputText: ${TRIAL}
+- pressKey: Enter
+- runFlow:
+    when:
+      true: ${YEARLY == 'true'}
+    commands:
+      - scrollUntilVisible:
+          element: Bill every year
+          direction: UP
+      - tapOn: Bill every year
+- scrollUntilVisible:
+    element: Save
+- tapOn: Save
+- runFlow:
+    when:
+      visible: Turn on reminders?
+    commands:
+      - tapOn: Continue
+      - tapOn:
+          text: Allow
+          optional: true
+- assertVisible: '${PRESET || NAME}.*'

@@ -1,0 +1,50 @@
+appId: io.github.chaolin99.subscriptiontracker
+---
+# Fills the app with demo data for README screenshots and the demo video.
+- launchApp:
+    clearState: true
+    permissions: { notifications: allow }
+- runFlow:
+    when:
+      visible: '.*nearby devices.*'
+    commands:
+      - tapOn: Allow
+- evalScript: ${output.soon = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10)}
+- evalScript: ${output.mid = new Date(Date.now() + 9 * 86400000).toISOString().slice(0, 10)}
+- evalScript: ${output.later = new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10)}
+- runFlow:
+    file: add.yaml
+    env:
+      PRESET: Netflix
+      NAME: ''
+      PRICE: '15.49'
+      DATE: '${output.mid}'
+      TRIAL: ''
+      YEARLY: ''
+- runFlow:
+    file: add.yaml
+    env:
+      PRESET: Spotify
+      NAME: ''
+      PRICE: '11.99'
+      DATE: '${output.later}'
+      TRIAL: ''
+      YEARLY: ''
+- runFlow:
+    file: add.yaml
+    env:
+      PRESET: YouTube Premium
+      NAME: ''
+      PRICE: '13.99'
+      DATE: '${output.soon}'
+      TRIAL: '${output.soon}'
+      YEARLY: ''
+- runFlow:
+    file: add.yaml
+    env:
+      PRESET: ''
+      NAME: Domain renewal
+      PRICE: '12.00'
+      DATE: '${output.later}'
+      TRIAL: ''
+      YEARLY: 'true'

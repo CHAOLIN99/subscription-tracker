@@ -38,7 +38,7 @@ Layout: `apps/mobile/` (Expo Router screens in `app/`, `src/db`; `src/notificati
 - Android 12+: never request `SCHEDULE_EXACT_ALARM`; a few minutes late is fine. Create the "Renewal reminders" channel before scheduling.
 - Notification permission (iOS, Android 13+): ask after the first subscription is added, with a reason, never on first launch.
 - Month-end: a plan started on the 31st clamps to the month's last day but keeps 31 as its anchor (Jan 31 → Feb 28 → Mar 31). Feb 29 yearly plans renew Feb 28 in non-leap years.
-- Android 17 debug builds ask for local-network access to reach Metro. Decline it; use `adb reverse tcp:<port> tcp:<port>` and Dev Settings → debug server host `localhost:<port>`.
+- Android 17 debug builds ask for local-network access to reach Metro. By hand, decline it and use `adb reverse tcp:<port> tcp:<port>` plus Dev Settings → debug server host `localhost:<port>`; Maestro's `clearState` resets Dev Settings, so the flows allow it.
 - `ios/` and `android/` come from `npx expo prebuild` and are gitignored; native config goes in `app.config.ts`.
 
 ## Conventions
