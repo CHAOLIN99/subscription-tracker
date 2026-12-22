@@ -45,14 +45,14 @@ Layout: `apps/mobile/` (Expo Router screens in `app/`, `src/db`; `src/notificati
 
 - No `any`. `@/` path aliases in the app, not `../../`.
 - Every screen handles loading, empty and error states. Support font scaling, label icon buttons, never show meaning by color alone.
-- Privacy: no analytics, tracking or network calls. The store listing says "Data not collected"; any network call needs a `PLAN.md` change first.
+- Privacy: no analytics, tracking or network calls. The app promises "Data not collected"; any network call needs a `PLAN.md` change first.
 
 ## Model routing (on top of the global playbook)
 
 Default tiers come from the owner's global playbook (`~/Desktop/agent-playbook.md`): free/Haiku for mechanical and routine work, Sonnet for features and review, Opus for planning and deep analysis. Here:
 
 - **Start at Sonnet**: anything in `packages/reminder-engine`, `syncNotifications()`, permissions, the background task, money or date code. A subtle bug there is a missed reminder.
-- **Opus**: changes to the data model, the engine's public API or an architecture rule above; the privacy review before a store release.
+- **Opus**: changes to the data model, the engine's public API or an architecture rule above; the privacy review before a public release.
 - **Haiku**: screens, forms and CRUD that follow an existing pattern; tests for edge cases already listed in `PLAN.md` §5; docs.
 
 ## How to work

@@ -8,20 +8,20 @@ A phone app for **iOS and Android** that stops people paying for subscriptions t
 
 **Success for the MVP:** you add a subscription in under 20 seconds, and the phone reminds you **before** the charge happens. This works offline, with no account.
 
-**Portfolio goal:** a live app on TestFlight and Google Play (internal testing), a tested and reusable **reminder engine** (used again in projects #2 and #3), and a README written as a case study.
+**Portfolio goal:** an installable Android app on GitHub Releases, with no paid developer accounts, a tested and reusable **reminder engine** (used again in projects #2 and #3), and a README written as a case study.
 
 ---
 
 ## 2. Key decisions
 
-| Decision                 | Choice                                                                | Why                                                                                                                                                        |
-| ------------------------ | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cross-platform framework | **React Native with Expo** (TypeScript)                               | One codebase for iOS and Android. TypeScript carries over to project #2 (Next.js), so the reminder engine can be shared. EAS builds iOS apps in the cloud. |
-| Where data lives         | **On the device** (SQLite through `expo-sqlite` + Drizzle ORM)        | Works offline, needs no server or login, and lets the store listing say "Data not collected", which is a selling point. Cloud sync can come later.         |
-| Reminders                | **Local scheduled notifications** (`expo-notifications`)              | No push server needed, and reminders still fire with no internet.                                                                                          |
-| Navigation               | Expo Router                                                           | File-based routes, the default in Expo.                                                                                                                    |
-| Testing                  | Vitest for the engine; Maestro for end-to-end flows on both platforms | The engine is pure logic, so it can be tested heavily. Maestro runs the same flow file on iOS and Android.                                                 |
-| Builds & distribution    | EAS Build + EAS Submit                                                | Builds iOS without fighting Xcode signing by hand; uploads to TestFlight and Play.                                                                         |
+| Decision                 | Choice                                                                | Why                                                                                                                                                                                                |
+| ------------------------ | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cross-platform framework | **React Native with Expo** (TypeScript)                               | One codebase for iOS and Android. TypeScript carries over to project #2 (Next.js), so the reminder engine can be shared. Expo prebuild gives standard native projects that build locally for free. |
+| Where data lives         | **On the device** (SQLite through `expo-sqlite` + Drizzle ORM)        | Works offline, needs no server or login, and lets the app promise "Data not collected", which is a selling point. Cloud sync can come later.                                                       |
+| Reminders                | **Local scheduled notifications** (`expo-notifications`)              | No push server needed, and reminders still fire with no internet.                                                                                                                                  |
+| Navigation               | Expo Router                                                           | File-based routes, the default in Expo.                                                                                                                                                            |
+| Testing                  | Vitest for the engine; Maestro for end-to-end flows on both platforms | The engine is pure logic, so it can be tested heavily. Maestro runs the same flow file on iOS and Android.                                                                                         |
+| Builds & distribution    | Local Gradle release build, APK on GitHub Releases                    | Free: no EAS plan or developer accounts. EAS + store submission stays possible later.                                                                                                              |
 
 **Not in the MVP:** bank or email import, cloud sync, accounts, payments for "Pro".
 
@@ -101,14 +101,14 @@ Pure functions with no I/O, so they are easy to test:
 
 ## 6. Platform constraints (iOS vs Android)
 
-| Issue                                                | Platform             | Plan                                                                                                                                                         |
-| ---------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Only **64 pending local notifications** allowed      | iOS                  | Schedule only the nearest ~60 reminders. Reschedule everything whenever the app opens, data changes, or the background task runs.                            |
-| Notification permission must be requested at runtime | iOS, and Android 13+ | Ask after the user adds their first subscription, with a short explanation of why. Don't ask on first launch.                                                |
-| Exact alarms restricted                              | Android 12+          | A reminder that fires a few minutes late is fine, so use normal (inexact) scheduled notifications and avoid the exact-alarm permission.                      |
-| Notification channels required                       | Android              | Create a "Renewal reminders" channel.                                                                                                                        |
-| Background refresh is best-effort                    | Both                 | Use `expo-background-task` to reschedule, but never rely on it. Rescheduling when the app opens is the main mechanism.                                       |
-| Developer accounts                                   | Both                 | Apple Developer Program costs $99/yr (needed for TestFlight). Google Play costs $25 once. Weekends 1–2 can use the simulators, so the costs come at the end. |
+| Issue                                                | Platform             | Plan                                                                                                                                                             |
+| ---------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Only **64 pending local notifications** allowed      | iOS                  | Schedule only the nearest ~60 reminders. Reschedule everything whenever the app opens, data changes, or the background task runs.                                |
+| Notification permission must be requested at runtime | iOS, and Android 13+ | Ask after the user adds their first subscription, with a short explanation of why. Don't ask on first launch.                                                    |
+| Exact alarms restricted                              | Android 12+          | A reminder that fires a few minutes late is fine, so use normal (inexact) scheduled notifications and avoid the exact-alarm permission.                          |
+| Notification channels required                       | Android              | Create a "Renewal reminders" channel.                                                                                                                            |
+| Background refresh is best-effort                    | Both                 | Use `expo-background-task` to reschedule, but never rely on it. Rescheduling when the app opens is the main mechanism.                                           |
+| Developer accounts                                   | Both                 | Not needed for now: Android ships as an APK on GitHub Releases and iOS is shown by video. App Store would be $99/yr (TestFlight included), Google Play $25 once. |
 
 **Rescheduling algorithm** (`syncNotifications()`):
 
@@ -151,7 +151,10 @@ Accessibility: support Dynamic Type and font scaling, label buttons for screen r
 - [x] Background task for rescheduling
 - [x] Settings screen, CSV/JSON export, presets, empty states, dark mode
 - [x] Maestro flow: add a trial, check the reminder is scheduled, mark it cancelled
-- [ ] EAS builds → TestFlight + Play internal testing
+- Free distribution _(changed 2026-12-21: no store fees. App Store is $99/yr, Google Play $25 once)_:
+  - [ ] Calendar export: an `.ics` file with each active subscription's charges for the next 12 months as separate events, with an alert at each reminder offset and the reminder time. Shared like the CSV export, with no network. Separate events rather than an `RRULE`, because `RRULE` skips short months instead of clamping (§5).
+  - [ ] A signed release APK, built on the Mac with no EAS (`expo prebuild` + Gradle). The keystore stays out of git. Attach it to a GitHub Release. First check Android's current rules for installing apps from outside the Play Store.
+  - [ ] README: how to install the APK; iPhone readers get the demo video
 - [x] README case study, screenshots, a 30-second demo video
 
 ### Later (v1.1+)
@@ -170,7 +173,7 @@ Accessibility: support Dynamic Type and font scaling, label buttons for screen r
 - [ ] The monthly total is correct across mixed billing cycles
 - [ ] Engine test coverage ≥ 90%, and every §5 edge case has a test
 - [ ] The app works fully in airplane mode
-- [ ] Installable through TestFlight and Play internal testing
+- [ ] Installable on Android from a GitHub Release; shown on iOS through the demo video
 
 ---
 
@@ -178,7 +181,7 @@ Accessibility: support Dynamic Type and font scaling, label buttons for screen r
 
 - **Résumé line:** "Built a cross-platform (iOS/Android) subscription tracker in React Native/Expo with an offline-first SQLite store and a tested recurrence and reminder engine that works around the iOS 64-notification limit. The engine was later reused in two other products."
 - **Interview stories:** date math edge cases, how the notification limits are handled, why the data stays on the device, how the engine was designed to be shared.
-- **Demo assets:** TestFlight / Play link, a short screen recording, an architecture diagram in the README.
+- **Demo assets:** a GitHub Release APK link, a short screen recording, an architecture diagram in the README.
 
 ---
 
@@ -186,4 +189,4 @@ Accessibility: support Dynamic Type and font scaling, label buttons for screen r
 
 - App name (it should be checked against both app stores)
 - Default currency and whether one person's subscriptions can be in several currencies (the plan supports it; the UI could hide it at first)
-- Whether to pay for the developer accounts now or after weekend 2
+- Whether to add store listings later (Google Play $25 once, Apple $99/yr) if the free route is not enough
