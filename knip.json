@@ -1,5 +1,0 @@
-{
-  "workspaces": {
-    "apps/mobile": { "entry": ["src/db/index.ts"] }
-  }
-}

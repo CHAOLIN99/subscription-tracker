@@ -1,5 +1,5 @@
 export { migrate } from './migrations';
-export { getSettings, updateSettings } from './settings';
+export { getSettings } from './settings';
 export {
   addSubscription,
   deleteSubscription,
@@ -7,4 +7,5 @@ export {
   listSubscriptions,
   updateSubscription,
 } from './subscriptions';
-export type { Db, NewSubscription } from './subscriptions';
+export type { NewSubscription } from './subscriptions';
+export { useDb } from './use-db';
