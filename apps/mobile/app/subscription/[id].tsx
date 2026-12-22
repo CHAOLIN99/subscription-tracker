@@ -5,6 +5,7 @@ import { monthlyTotal, nextChargeDate } from 'reminder-engine';
 import { getSubscription, updateSubscription, useDb } from '@/db';
 import { daysUntil, todayLocal, trialLabel } from '@/dates';
 import { formatMoney } from '@/money';
+import { syncAfterChange } from '@/notifications';
 import { useFocusLoad } from '@/use-focus-load';
 import { Button, colors, LoadGate, Notice } from '@/ui';
 
@@ -53,6 +54,7 @@ export default function Detail() {
         const markCancelled = async () => {
           try {
             await updateSubscription(db, { ...sub, status: 'cancelled' });
+            await syncAfterChange(db);
             router.back();
           } catch (e) {
             setActionError(e instanceof Error ? e.message : String(e));
