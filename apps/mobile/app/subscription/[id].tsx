@@ -22,7 +22,7 @@ export default function Detail() {
   return (
     <LoadGate state={state}>
       {(sub) => {
-        if (!sub) return <Notice isError text="Subscription not found." />;
+        if (!sub) return <Notice fill isError text="Subscription not found." />;
         const today = todayLocal();
         const active = sub.status === 'active';
         // Scale the price, not the rounded monthly figure, so the yearly total is rounded once.
