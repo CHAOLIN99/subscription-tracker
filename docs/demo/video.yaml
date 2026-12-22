@@ -1,0 +1,21 @@
+appId: io.github.chaolin99.subscriptiontracker
+---
+# Runs after seed.yaml while `xcrun simctl io <device> recordVideo` captures the demo.
+- launchApp
+- evalScript: ${output.trial = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10)}
+- runFlow:
+    file: add.yaml
+    env:
+      PRESET: ''
+      NAME: Hulu
+      PRICE: '7.99'
+      DATE: '${output.trial}'
+      TRIAL: '${output.trial}'
+      YEARLY: ''
+- tapOn: 'Hulu.*'
+- assertVisible: 'Next reminder: .*'
+- tapOn: Subscriptions
+- tapOn: Settings
+- assertVisible: 'Permission: Allowed'
+- tapOn: Subscriptions
+- assertVisible: 'Monthly total'
