@@ -23,7 +23,7 @@ maestro test apps/mobile/e2e              # end-to-end, same flows on both platf
 sh scripts/deep-clean-due.sh              # merged PRs since the last deep clean
 ```
 
-Layout: `apps/mobile/` (Expo Router screens in `app/`, `src/db`, `src/notifications`, `e2e/`) and `packages/reminder-engine/` (pure TypeScript: recurrence, reminders, totals).
+Layout: `apps/mobile/` (Expo Router screens in `app/`, `src/db`; `src/notifications` and `e2e/` arrive in Weekend 2) and `packages/reminder-engine/` (pure TypeScript: recurrence, reminders, totals).
 
 ## Architecture rules
 

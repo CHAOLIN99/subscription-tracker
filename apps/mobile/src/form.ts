@@ -21,7 +21,7 @@ export type FormValues = {
 
 type FormErrors = Partial<Record<keyof FormValues, string>>;
 
-export type FormResult =
+type FormResult =
   | { ok: true; value: Omit<NewSubscription, 'status'> }
   | { ok: false; errors: FormErrors };
 
