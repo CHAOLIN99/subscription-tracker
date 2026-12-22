@@ -1,5 +1,5 @@
 export { DB_NAME, migrate } from './migrations';
-export { getSettings } from './settings';
+export { getSettings, updateSettings } from './settings';
 export {
   addSubscription,
   deleteSubscription,

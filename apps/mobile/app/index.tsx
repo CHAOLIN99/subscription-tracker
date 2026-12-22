@@ -7,11 +7,12 @@ import { listSubscriptions, useDb } from '@/db';
 import { daysUntil, dueLabel, todayLocal, trialLabel } from '@/dates';
 import { formatMoney, formatTotals } from '@/money';
 import { useFocusLoad } from '@/use-focus-load';
-import { Button, colors, LoadGate } from '@/ui';
+import { Button, LoadGate, useStyles, type Colors } from '@/ui';
 
 const DUE_SOON_DAYS = 3;
 
 function Row(props: { sub: Subscription; today: string }) {
+  const styles = useStyles(makeStyles);
   const { sub, today } = props;
   const active = sub.status === 'active';
   const next = nextChargeDate(sub, today);
@@ -47,6 +48,7 @@ function Row(props: { sub: Subscription; today: string }) {
 }
 
 export default function Home() {
+  const styles = useStyles(makeStyles);
   const db = useDb();
   const router = useRouter();
   const state = useFocusLoad(useCallback(() => listSubscriptions(db), [db]));
@@ -59,14 +61,26 @@ export default function Home() {
       <Stack.Screen
         options={{
           headerRight: () => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Add subscription"
-              onPress={goAdd}
-              style={styles.headerButton}
-            >
-              <Text style={styles.headerButtonText}>Add</Text>
-            </Pressable>
+            <View style={styles.headerButtons}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Settings"
+                onPress={() => {
+                  router.push('/settings');
+                }}
+                style={styles.headerButton}
+              >
+                <Text style={styles.headerButtonText}>Settings</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Add subscription"
+                onPress={goAdd}
+                style={styles.headerButton}
+              >
+                <Text style={styles.headerButtonText}>Add</Text>
+              </Pressable>
+            </View>
           ),
         }}
       />
@@ -105,12 +119,16 @@ export default function Home() {
                   </Text>
                 ))
               )}
-              <Text accessibilityRole="header" style={styles.heading}>
-                Upcoming
-              </Text>
-              {active.map(({ sub }) => (
-                <Row key={sub.id} sub={sub} today={today} />
-              ))}
+              {active.length > 0 && (
+                <>
+                  <Text accessibilityRole="header" style={styles.heading}>
+                    Upcoming
+                  </Text>
+                  {active.map(({ sub }) => (
+                    <Row key={sub.id} sub={sub} today={today} />
+                  ))}
+                </>
+              )}
               {cancelled.length > 0 && (
                 <>
                   <Text accessibilityRole="header" style={styles.heading}>
@@ -129,44 +147,46 @@ export default function Home() {
   );
 }
 
-const styles = StyleSheet.create({
-  list: { padding: 16, gap: 8 },
-  heading: {
-    fontSize: 20,
-    fontWeight: '700',
-    marginTop: 12,
-    color: colors.text,
-  },
-  total: { fontSize: 28, fontWeight: '700', color: colors.text },
-  muted: { fontSize: 14, color: colors.muted },
-  row: {
-    minHeight: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
-    gap: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  rowDue: { backgroundColor: colors.warnBg },
-  rowMain: { flex: 1, gap: 2 },
-  name: { fontSize: 17, fontWeight: '600', color: colors.text },
-  price: { fontSize: 17, color: colors.text },
-  badge: { fontSize: 14, fontWeight: '700', color: colors.text },
-  empty: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 16,
-    padding: 24,
-  },
-  emptyText: { fontSize: 17, color: colors.text },
-  headerButton: {
-    minHeight: 44,
-    minWidth: 44,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  headerButtonText: { fontSize: 17, color: colors.accent },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    list: { padding: 16, gap: 8 },
+    heading: {
+      fontSize: 20,
+      fontWeight: '700',
+      marginTop: 12,
+      color: colors.text,
+    },
+    total: { fontSize: 28, fontWeight: '700', color: colors.text },
+    muted: { fontSize: 14, color: colors.muted },
+    row: {
+      minHeight: 44,
+      flexDirection: 'row',
+      alignItems: 'center',
+      padding: 12,
+      gap: 12,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    rowDue: { backgroundColor: colors.warnBg },
+    rowMain: { flex: 1, gap: 2 },
+    name: { fontSize: 17, fontWeight: '600', color: colors.text },
+    price: { fontSize: 17, color: colors.text },
+    badge: { fontSize: 14, fontWeight: '700', color: colors.text },
+    empty: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 16,
+      padding: 24,
+    },
+    emptyText: { fontSize: 17, color: colors.text },
+    headerButtons: { flexDirection: 'row' },
+    headerButton: {
+      minHeight: 44,
+      minWidth: 44,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    headerButtonText: { fontSize: 17, color: colors.accent },
+  });

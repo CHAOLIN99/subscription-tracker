@@ -5,6 +5,7 @@ import { AppState } from 'react-native';
 import { DB_NAME, migrate, useDb } from '@/db';
 import { setupNotifications, syncAfterChange } from '@/notifications';
 import { registerBackgroundSync } from '@/notifications/background';
+import { useColors } from '@/ui';
 
 setupNotifications();
 void registerBackgroundSync();
@@ -28,10 +29,17 @@ function SyncOnOpen() {
 }
 
 export default function RootLayout() {
+  const colors = useColors();
   return (
     <SQLiteProvider databaseName={DB_NAME} onInit={migrate}>
       <SyncOnOpen />
-      <Stack>
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.text,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
         <Stack.Screen name="index" options={{ title: 'Subscriptions' }} />
         <Stack.Screen
           name="subscription/[id]"
@@ -41,6 +49,7 @@ export default function RootLayout() {
           name="subscription/edit"
           options={{ title: 'Subscription' }}
         />
+        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
       </Stack>
     </SQLiteProvider>
   );

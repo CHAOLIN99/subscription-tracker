@@ -7,9 +7,10 @@ import { daysUntil, todayLocal, trialLabel } from '@/dates';
 import { formatMoney } from '@/money';
 import { syncAfterChange } from '@/notifications';
 import { useFocusLoad } from '@/use-focus-load';
-import { Button, colors, LoadGate, Notice } from '@/ui';
+import { Button, LoadGate, Notice, useStyles, type Colors } from '@/ui';
 
 export default function Detail() {
+  const styles = useStyles(makeStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useDb();
   const router = useRouter();
@@ -110,11 +111,12 @@ export default function Detail() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: { padding: 16, gap: 12 },
-  title: { fontSize: 28, fontWeight: '700', color: colors.text },
-  fact: { gap: 2 },
-  label: { fontSize: 14, color: colors.muted },
-  error: { fontSize: 14, color: colors.danger },
-  value: { fontSize: 18, color: colors.text },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    content: { padding: 16, gap: 12 },
+    title: { fontSize: 28, fontWeight: '700', color: colors.text },
+    fact: { gap: 2 },
+    label: { fontSize: 14, color: colors.muted },
+    error: { fontSize: 14, color: colors.danger },
+    value: { fontSize: 18, color: colors.text },
+  });
