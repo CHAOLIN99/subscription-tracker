@@ -33,7 +33,8 @@ export const DB_NAME = 'subscriptions.db';
 export async function migrate(db: SQLiteDatabase): Promise<void> {
   for (let version = 1; version <= migrations.length; version++) {
     await db.withExclusiveTransactionAsync(async (tx) => {
-      // Read inside the lock: the background task may migrate on its own connection.
+      // Re-read in the transaction: if the background task migrates on its own connection at the
+      // same time, the loser fails to commit (SQLITE_BUSY) rather than applying a migration twice.
       const row = await tx.getFirstAsync<{ user_version: number }>(
         'PRAGMA user_version',
       );
