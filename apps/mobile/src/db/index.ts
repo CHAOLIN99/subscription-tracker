@@ -7,5 +7,5 @@ export {
   listSubscriptions,
   updateSubscription,
 } from './subscriptions';
-export type { NewSubscription } from './subscriptions';
+export type { Db, NewSubscription } from './subscriptions';
 export { useDb } from './use-db';

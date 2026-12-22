@@ -24,6 +24,7 @@ import {
   type CycleUnit,
   type FormValues,
 } from '@/form';
+import { syncAfterChange } from '@/notifications';
 import { useFocusLoad } from '@/use-focus-load';
 import { Button, colors, LoadGate } from '@/ui';
 
@@ -107,6 +108,7 @@ function Form(props: { existing?: Subscription; settings: Settings }) {
     } else {
       await addSubscription(db, { ...result.value, status: 'active' });
     }
+    await syncAfterChange(db, !existing);
     router.back();
   };
 
@@ -120,6 +122,7 @@ function Form(props: { existing?: Subscription; settings: Settings }) {
         onPress: () => {
           void run(async () => {
             await deleteSubscription(db, existing.id);
+            await syncAfterChange(db);
             router.dismissTo('/');
           });
         },
