@@ -23,6 +23,7 @@ export default function Detail() {
     useCallback(async () => {
       const sub = await getSubscription(db, id);
       if (!sub) return undefined;
+      if (sub.status !== 'active') return { sub, reminder: undefined };
       const [next, permission] = await Promise.all([
         nextScheduledFor(sub.id),
         getPermissionState(),
@@ -93,7 +94,7 @@ export default function Detail() {
                 <Text style={styles.value}>{value}</Text>
               </View>
             ))}
-            {active && reminder !== undefined && (
+            {reminder !== undefined && (
               <Text style={styles.value}>{reminder}</Text>
             )}
             {cancelUrl !== undefined && (
