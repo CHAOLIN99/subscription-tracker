@@ -4,7 +4,9 @@ import {
   emptyForm,
   parseOffsets,
   toFormValues,
+  toSettingsForm,
   validateForm,
+  validateSettingsForm,
   type FormValues,
 } from './form';
 
@@ -151,5 +153,44 @@ describe('toFormValues', () => {
       remindDaysBefore: [7],
       notes: 'n',
     });
+  });
+});
+
+describe('validateSettingsForm', () => {
+  it('accepts the stored settings unchanged', () => {
+    const r = validateSettingsForm(toSettingsForm(settings));
+    expect(r).toEqual({ ok: true, value: settings });
+  });
+
+  it('normalizes currency and parses offsets', () => {
+    const r = validateSettingsForm({
+      reminderTime: ' 07:30 ',
+      offsets: '7, 1',
+      currency: 'usd',
+    });
+    expect(r).toEqual({
+      ok: true,
+      value: {
+        reminderTime: '07:30',
+        defaultRemindDaysBefore: [7, 1],
+        displayCurrency: 'USD',
+      },
+    });
+  });
+
+  it('reports every bad field', () => {
+    const r = validateSettingsForm({
+      reminderTime: '24:00',
+      offsets: '3; 1',
+      currency: 'US',
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(Object.keys(r.errors).sort()).toEqual([
+        'currency',
+        'offsets',
+        'reminderTime',
+      ]);
+    }
   });
 });

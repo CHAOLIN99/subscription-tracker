@@ -1,6 +1,7 @@
 import type { Settings, Subscription } from 'reminder-engine';
 import { isValidDate } from './dates';
 import type { NewSubscription } from './db';
+import { isValidReminderTime } from './db/mappers';
 import { minorToInput, parseMoney } from './money';
 
 export type CycleUnit = Subscription['cycle']['unit'];
@@ -64,6 +65,49 @@ export function parseOffsets(input: string): number[] | undefined {
     .filter((p) => p !== '');
   if (!parts.every((p) => /^\d{1,3}$/.test(p))) return undefined;
   return parts.map(Number);
+}
+
+export type SettingsFormValues = {
+  reminderTime: string;
+  offsets: string;
+  currency: string;
+};
+
+type SettingsFormResult =
+  | { ok: true; value: Settings }
+  | { ok: false; errors: Partial<Record<keyof SettingsFormValues, string>> };
+
+export function toSettingsForm(s: Settings): SettingsFormValues {
+  return {
+    reminderTime: s.reminderTime,
+    offsets: s.defaultRemindDaysBefore.join(', '),
+    currency: s.displayCurrency,
+  };
+}
+
+export function validateSettingsForm(
+  v: SettingsFormValues,
+): SettingsFormResult {
+  const errors: Partial<Record<keyof SettingsFormValues, string>> = {};
+  const reminderTime = v.reminderTime.trim();
+  const currency = v.currency.trim().toUpperCase();
+  const defaultRemindDaysBefore = parseOffsets(v.offsets);
+  if (!isValidReminderTime(reminderTime)) {
+    errors.reminderTime = 'Use 24-hour time as HH:mm, e.g. 09:00.';
+  }
+  if (defaultRemindDaysBefore === undefined) {
+    errors.offsets = 'Use whole days separated by commas, e.g. 3, 1.';
+  }
+  if (!/^[A-Z]{3}$/.test(currency)) {
+    errors.currency = 'Use a 3-letter code, e.g. USD.';
+  }
+  if (Object.keys(errors).length > 0 || defaultRemindDaysBefore === undefined) {
+    return { ok: false, errors };
+  }
+  return {
+    ok: true,
+    value: { reminderTime, defaultRemindDaysBefore, displayCurrency: currency },
+  };
 }
 
 const blankToUndefined = (s: string) => s.trim() || undefined;

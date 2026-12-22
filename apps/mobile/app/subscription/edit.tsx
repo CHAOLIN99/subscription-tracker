@@ -3,9 +3,9 @@ import { useCallback, useState } from 'react';
 import {
   Alert,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import type { Settings, Subscription } from 'reminder-engine';
@@ -25,15 +25,15 @@ import {
   type FormValues,
 } from '@/form';
 import { syncAfterChange } from '@/notifications';
+import { PRESETS, presetToForm } from '@/presets';
 import { useFocusLoad } from '@/use-focus-load';
-import { Button, colors, LoadGate } from '@/ui';
+import { Button, LoadGate, TextField, useStyles, type Colors } from '@/ui';
 
 const UNITS: CycleUnit[] = ['day', 'week', 'month', 'year'];
 
 type Field = {
   key: Exclude<keyof FormValues, 'unit'>;
   label: string;
-  hint?: string;
   keyboard?: 'decimal-pad' | 'number-pad' | 'url' | 'numbers-and-punctuation';
   multiline?: boolean;
 };
@@ -65,6 +65,7 @@ const FIELDS_AFTER_CYCLE: Field[] = [
 ];
 
 function Form(props: { existing?: Subscription; settings: Settings }) {
+  const styles = useStyles(makeStyles);
   const { existing, settings } = props;
   const db = useDb();
   const router = useRouter();
@@ -130,38 +131,49 @@ function Form(props: { existing?: Subscription; settings: Settings }) {
     ]);
   };
 
-  const renderField = (f: Field) => {
-    const error = submitted ? errors[f.key] : undefined;
-    return (
-      <View key={f.key} style={styles.field}>
-        <Text style={styles.label}>{f.label}</Text>
-        <TextInput
-          accessibilityLabel={f.label}
-          value={values[f.key]}
-          onChangeText={(text) => {
-            set({ [f.key]: f.key === 'currency' ? text.toUpperCase() : text });
-          }}
-          keyboardType={f.keyboard}
-          autoCapitalize={f.key === 'currency' ? 'characters' : 'none'}
-          autoCorrect={false}
-          multiline={f.multiline}
-          maxLength={f.key === 'currency' ? 3 : undefined}
-          style={[styles.input, error !== undefined && styles.inputError]}
-        />
-        {error !== undefined && (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {error}
-          </Text>
-        )}
-      </View>
-    );
-  };
+  const renderField = (f: Field) => (
+    <TextField
+      key={f.key}
+      label={f.label}
+      value={values[f.key]}
+      onChangeText={(text) => {
+        set({ [f.key]: f.key === 'currency' ? text.toUpperCase() : text });
+      }}
+      error={submitted ? errors[f.key] : undefined}
+      keyboard={f.keyboard}
+      autoCapitalize={f.key === 'currency' ? 'characters' : 'none'}
+      multiline={f.multiline}
+      maxLength={f.key === 'currency' ? 3 : undefined}
+    />
+  );
 
   return (
     <View style={styles.content}>
       <Stack.Screen
         options={{ title: existing ? 'Edit subscription' : 'Add subscription' }}
       />
+      {!existing && (
+        <View style={styles.field}>
+          <Text style={styles.label}>Quick fill</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <View style={styles.presets}>
+              {PRESETS.map((p) => (
+                <Pressable
+                  key={p.name}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Fill in ${p.name}`}
+                  onPress={() => {
+                    set(presetToForm(p));
+                  }}
+                  style={styles.preset}
+                >
+                  <Text style={styles.unitText}>{p.name}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </ScrollView>
+        </View>
+      )}
       {FIELDS_BEFORE_CYCLE.map(renderField)}
       <View style={styles.field}>
         <Text style={styles.label}>Billing cycle</Text>
@@ -241,32 +253,33 @@ export default function Edit() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: { padding: 16, gap: 12 },
-  field: { gap: 4 },
-  label: { fontSize: 14, color: colors.muted },
-  input: {
-    minHeight: 44,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    fontSize: 16,
-    color: colors.text,
-  },
-  inputError: { borderColor: colors.danger, borderWidth: 2 },
-  error: { fontSize: 14, color: colors.danger },
-  units: { flexDirection: 'row', gap: 8 },
-  unit: {
-    flex: 1,
-    minHeight: 44,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  unitOn: { borderColor: colors.accent, borderWidth: 2 },
-  unitText: { fontSize: 14, color: colors.text, textAlign: 'center' },
-  unitTextOn: { fontWeight: '700' },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    content: { padding: 16, gap: 12 },
+    field: { gap: 4 },
+    label: { fontSize: 14, color: colors.muted },
+    error: { fontSize: 14, color: colors.danger },
+    units: { flexDirection: 'row', gap: 8 },
+    presets: { flexDirection: 'row', gap: 8 },
+    preset: {
+      minHeight: 44,
+      paddingHorizontal: 14,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 22,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    unit: {
+      flex: 1,
+      minHeight: 44,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 8,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    unitOn: { borderColor: colors.accent, borderWidth: 2 },
+    unitText: { fontSize: 14, color: colors.text, textAlign: 'center' },
+    unitTextOn: { fontWeight: '700' },
+  });

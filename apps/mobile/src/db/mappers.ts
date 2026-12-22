@@ -69,8 +69,12 @@ export function assertValidSubscription(
   }
 }
 
+export function isValidReminderTime(time: string): boolean {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
+}
+
 export function assertValidSettings(settings: Settings): void {
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(settings.reminderTime)) {
+  if (!isValidReminderTime(settings.reminderTime)) {
     throw new Error('reminderTime must be HH:mm');
   }
 }

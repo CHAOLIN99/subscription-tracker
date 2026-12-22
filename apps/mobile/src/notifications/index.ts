@@ -68,7 +68,7 @@ export function syncNotifications(db: Db): Promise<void> {
 
 // Explain, then ask, while the OS still allows asking. Android 13+ reports "denied" before the
 // first request, so check canAskAgain rather than "undetermined".
-async function askForPermission(): Promise<void> {
+export async function askForPermission(): Promise<void> {
   const { granted, canAskAgain } = await Notifications.getPermissionsAsync();
   if (granted || !canAskAgain) return;
   const agreed = await new Promise<boolean>((resolve) => {
@@ -101,6 +101,15 @@ async function askForPermission(): Promise<void> {
   if (!agreed) return;
   await channelReady;
   await Notifications.requestPermissionsAsync();
+}
+
+export type PermissionState = 'allowed' | 'not-allowed' | 'not-asked';
+
+// "Not asked" means the OS will still show its prompt; "not allowed" means only system settings help.
+export async function getPermissionState(): Promise<PermissionState> {
+  const { granted, canAskAgain } = await Notifications.getPermissionsAsync();
+  if (granted) return 'allowed';
+  return canAskAgain ? 'not-asked' : 'not-allowed';
 }
 
 // The data change is already saved, so notification failures must not surface as a failed save.
