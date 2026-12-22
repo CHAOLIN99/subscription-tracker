@@ -111,11 +111,15 @@ export function TextField(props: {
   );
 }
 
-export function Notice(props: { text: string; isError?: boolean }) {
+export function Notice(props: {
+  text: string;
+  isError?: boolean;
+  fill?: boolean;
+}) {
   const styles = useStyles(makeStyles);
   const colors = useColors();
   return (
-    <View style={styles.notice}>
+    <View style={[styles.notice, props.fill && styles.noticeFill]}>
       <Text
         accessibilityRole={props.isError ? 'alert' : undefined}
         style={[styles.noticeText, props.isError && { color: colors.danger }]}
@@ -142,9 +146,9 @@ export function LoadGate<T>(props: {
       keyboardShouldPersistTaps="handled"
     >
       {state.status === 'loading' ? (
-        <Notice text="Loading…" />
+        <Notice fill text="Loading…" />
       ) : state.status === 'error' ? (
-        <Notice isError text={`Something went wrong: ${state.message}`} />
+        <Notice fill isError text={`Something went wrong: ${state.message}`} />
       ) : (
         props.children(state.data)
       )}
@@ -185,11 +189,7 @@ const makeStyles = (colors: Colors) =>
     },
     inputError: { borderColor: colors.danger, borderWidth: 2 },
     error: { fontSize: 14, color: colors.danger },
-    notice: {
-      flex: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: 24,
-    },
+    notice: { alignItems: 'center', justifyContent: 'center', padding: 24 },
+    noticeFill: { flex: 1 },
     noticeText: { fontSize: 16, color: colors.text, textAlign: 'center' },
   });
