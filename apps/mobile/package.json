@@ -8,7 +8,8 @@
     "ios": "expo run:ios",
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "MAESTRO_CLI_NO_ANALYTICS=1 maestro test e2e"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

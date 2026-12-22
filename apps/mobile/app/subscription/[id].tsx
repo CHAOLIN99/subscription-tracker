@@ -5,7 +5,11 @@ import { monthlyTotal, nextChargeDate } from 'reminder-engine';
 import { getSubscription, updateSubscription, useDb } from '@/db';
 import { daysUntil, todayLocal, trialLabel } from '@/dates';
 import { formatMoney } from '@/money';
-import { syncAfterChange } from '@/notifications';
+import {
+  getPermissionState,
+  nextScheduledFor,
+  syncAfterChange,
+} from '@/notifications';
 import { useFocusLoad } from '@/use-focus-load';
 import { Button, LoadGate, Notice, useStyles, type Colors } from '@/ui';
 
@@ -16,13 +20,29 @@ export default function Detail() {
   const router = useRouter();
   const [actionError, setActionError] = useState<string>();
   const state = useFocusLoad(
-    useCallback(() => getSubscription(db, id), [db, id]),
+    useCallback(async () => {
+      const sub = await getSubscription(db, id);
+      if (!sub) return undefined;
+      const [next, permission] = await Promise.all([
+        nextScheduledFor(sub.id),
+        getPermissionState(),
+      ]);
+      // Read back from the OS queue, so the line proves the sync ran.
+      const reminder = next
+        ? `Next reminder: ${next.replace('T', ' ')}`
+        : permission !== 'allowed'
+          ? 'Reminders are off'
+          : undefined;
+      return { sub, reminder };
+    }, [db, id]),
   );
 
   return (
     <LoadGate state={state}>
-      {(sub) => {
-        if (!sub) return <Notice fill isError text="Subscription not found." />;
+      {(data) => {
+        if (!data)
+          return <Notice fill isError text="Subscription not found." />;
+        const { sub, reminder } = data;
         const today = todayLocal();
         const active = sub.status === 'active';
         // Scale the price, not the rounded monthly figure, so the yearly total is rounded once.
@@ -73,6 +93,9 @@ export default function Detail() {
                 <Text style={styles.value}>{value}</Text>
               </View>
             ))}
+            {active && reminder !== undefined && (
+              <Text style={styles.value}>{reminder}</Text>
+            )}
             {cancelUrl !== undefined && (
               <Button
                 label="Open cancel page"

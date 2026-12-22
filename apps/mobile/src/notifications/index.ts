@@ -128,3 +128,16 @@ export async function syncAfterChange(
     console.warn('notification sync failed', e);
   }
 }
+
+// Earliest reminder the OS actually holds for this subscription, as "YYYY-MM-DDTHH:mm".
+export async function nextScheduledFor(
+  subId: string,
+): Promise<string | undefined> {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  return scheduled
+    .map((n) => n.identifier.split('|'))
+    .filter(([id]) => id === subId)
+    .map(([, fireAt = '']) => fireAt)
+    .sort()
+    .at(0);
+}

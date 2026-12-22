@@ -86,6 +86,7 @@ export function TextField(props: {
   multiline?: boolean;
   maxLength?: number;
   autoCapitalize?: 'none' | 'characters';
+  testID?: string;
 }) {
   const styles = useStyles(makeStyles);
   return (
@@ -93,6 +94,7 @@ export function TextField(props: {
       <Text style={styles.label}>{props.label}</Text>
       <TextInput
         accessibilityLabel={props.label}
+        testID={props.testID}
         value={props.value}
         onChangeText={props.onChangeText}
         keyboardType={props.keyboard}

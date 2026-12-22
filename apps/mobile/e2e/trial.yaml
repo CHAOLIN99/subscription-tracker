@@ -1,0 +1,53 @@
+appId: io.github.chaolin99.subscriptiontracker
+---
+- launchApp:
+    clearState: true
+    permissions: { notifications: allow }
+# Android debug builds need local-network access ("nearby devices") to reach Metro after clearState.
+- runFlow:
+    when:
+      visible: '.*nearby devices.*'
+    commands:
+      - tapOn: Allow
+# Ten days ahead, so the flow never goes stale; the UTC date is within a day of local, which is enough.
+- evalScript: ${output.chargeDate = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10)}
+- tapOn:
+    text: Add subscription
+    index: 0
+- tapOn:
+    id: name
+- inputText: E2E Trial
+- tapOn:
+    id: price
+- inputText: '9.99'
+- scrollUntilVisible:
+    element:
+      id: firstChargeDate
+- tapOn:
+    id: firstChargeDate
+- inputText: ${output.chargeDate}
+- scrollUntilVisible:
+    element:
+      id: trialEndDate
+- tapOn:
+    id: trialEndDate
+- inputText: ${output.chargeDate}
+# Return closes the keyboard so it cannot cover Save.
+- pressKey: Enter
+- scrollUntilVisible:
+    element: Save
+- tapOn: Save
+# Where launchApp could not pre-grant notifications, go through the app's explain-then-ask prompt.
+- runFlow:
+    when:
+      visible: Turn on reminders?
+    commands:
+      - tapOn: Continue
+      - tapOn:
+          text: Allow
+          optional: true
+- assertVisible: 'E2E Trial.*'
+- tapOn: 'E2E Trial.*'
+- assertVisible: 'Next reminder: \d{4}-\d{2}-\d{2} \d{2}:\d{2}'
+- tapOn: I cancelled it
+- assertVisible: 'E2E Trial, Cancelled.*'
