@@ -60,7 +60,7 @@ async function sync(db: Db): Promise<void> {
 // Overlapping syncs would interleave cancel and schedule.
 let queue: Promise<unknown> = Promise.resolve();
 
-function syncNotifications(db: Db): Promise<void> {
+export function syncNotifications(db: Db): Promise<void> {
   const run = queue.then(() => sync(db));
   queue = run.catch(() => undefined);
   return run;

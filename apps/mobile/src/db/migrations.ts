@@ -28,15 +28,18 @@ const migrations: string[] = [
   VALUES (1, '09:00', '[3,1]', 'USD');`,
 ];
 
+export const DB_NAME = 'subscriptions.db';
+
 export async function migrate(db: SQLiteDatabase): Promise<void> {
-  const row = await db.getFirstAsync<{ user_version: number }>(
-    'PRAGMA user_version',
-  );
-  const current = row?.user_version ?? 0;
-  for (let version = current + 1; version <= migrations.length; version++) {
-    // user_version takes no bind parameters; version is a loop integer.
+  for (let version = 1; version <= migrations.length; version++) {
     await db.withExclusiveTransactionAsync(async (tx) => {
+      // Read inside the lock: the background task may migrate on its own connection.
+      const row = await tx.getFirstAsync<{ user_version: number }>(
+        'PRAGMA user_version',
+      );
+      if ((row?.user_version ?? 0) >= version) return;
       await tx.execAsync(migrations[version - 1]);
+      // user_version takes no bind parameters; version is a loop integer.
       await tx.execAsync(`PRAGMA user_version = ${String(version)}`);
     });
   }

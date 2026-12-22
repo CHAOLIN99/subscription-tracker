@@ -148,7 +148,7 @@ Accessibility: support Dynamic Type and font scaling, label buttons for screen r
 ### Weekend 2: reminders + polish + ship (≈12 h)
 
 - [x] `syncNotifications()` + permission flow + Android channel
-- [ ] Background task for rescheduling
+- [x] Background task for rescheduling
 - [ ] Settings screen, CSV/JSON export, presets, empty states, dark mode
 - [ ] Maestro flow: add a trial, check the reminder is scheduled, mark it cancelled
 - [ ] EAS builds → TestFlight + Play internal testing
