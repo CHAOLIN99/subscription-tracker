@@ -143,7 +143,7 @@ Accessibility: support Dynamic Type and font scaling, label buttons for screen r
 
 - [x] Engine: `nextChargeDate`, `upcomingReminders`, `monthlyTotal`, tests for every edge case in §5
 - [x] SQLite schema + migrations; CRUD for subscriptions and settings
-- [ ] Home, Add/Edit and Detail screens working with real data
+- [x] Home, Add/Edit and Detail screens working with real data
 
 ### Weekend 2: reminders + polish + ship (≈12 h)
 
