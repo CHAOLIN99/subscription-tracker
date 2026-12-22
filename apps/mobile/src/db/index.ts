@@ -1,4 +1,4 @@
-export { migrate } from './migrations';
+export { DB_NAME, migrate } from './migrations';
 export { getSettings } from './settings';
 export {
   addSubscription,

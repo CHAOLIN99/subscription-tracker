@@ -2,10 +2,12 @@ import { Stack } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
-import { migrate, useDb } from '@/db';
+import { DB_NAME, migrate, useDb } from '@/db';
 import { setupNotifications, syncAfterChange } from '@/notifications';
+import { registerBackgroundSync } from '@/notifications/background';
 
 setupNotifications();
+void registerBackgroundSync();
 
 // App open is the real rescheduling mechanism; background tasks are best-effort.
 function SyncOnOpen() {
@@ -27,7 +29,7 @@ function SyncOnOpen() {
 
 export default function RootLayout() {
   return (
-    <SQLiteProvider databaseName="subscriptions.db" onInit={migrate}>
+    <SQLiteProvider databaseName={DB_NAME} onInit={migrate}>
       <SyncOnOpen />
       <Stack>
         <Stack.Screen name="index" options={{ title: 'Subscriptions' }} />

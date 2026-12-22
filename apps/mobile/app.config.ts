@@ -8,7 +8,7 @@ const config: ExpoConfig = {
   orientation: 'portrait',
   ios: { bundleIdentifier: 'io.github.chaolin99.subscriptiontracker' },
   android: { package: 'io.github.chaolin99.subscriptiontracker' },
-  plugins: ['expo-router', 'expo-notifications'],
+  plugins: ['expo-router', 'expo-notifications', 'expo-background-task'],
 };
 
 export default config;
