@@ -34,8 +34,7 @@ Layout: `apps/mobile/` (Expo Router screens in `app/`, `src/db`, `src/notificati
 
 ## Platform traps
 
-- iOS keeps at most **64** pending local notifications and silently drops the rest; hence the ~60 cap and resync on app start, foreground, every data or settings change, and the background task.
-- Background tasks are best-effort on both platforms; resync on app open is the real mechanism.
+- iOS keeps at most **64** pending local notifications and silently drops the rest; hence the ~60 cap and resync on app start, foreground, every data or settings change, and the background task. Background tasks are best-effort on both platforms; resync on app open is the real mechanism.
 - Android 12+: never request `SCHEDULE_EXACT_ALARM`; a few minutes late is fine. Create the "Renewal reminders" channel before scheduling.
 - Notification permission (iOS, Android 13+): ask after the first subscription is added, with a reason, never on first launch.
 - Month-end: a plan started on the 31st clamps to the month's last day but keeps 31 as its anchor (Jan 31 → Feb 28 → Mar 31). Feb 29 yearly plans renew Feb 28 in non-leap years.
@@ -61,6 +60,7 @@ Default tiers come from the owner's global playbook (`~/Desktop/agent-playbook.m
 - Least code that does the task: no unrequested features, no abstractions for one-time code, no handling for cases that can't happen. Search for an existing helper first; match the surrounding style.
 - Comments explain why; no history narration ("now", "fixed", "Step 1"). Delete dead code and docs that no longer match.
 - Never weaken or delete a test, lint rule or check to make it pass; never `--no-verify`.
+- Context: `.claude/settings.json` sets `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=50`, so sessions auto-compact at half full. Finish or hand off the current step before that point.
 
 ## Merging: one step = one PR
 
