@@ -1,6 +1,7 @@
 #!/bin/sh
-# Counts PRs merged since the last deep-clean issue. With --open, opens a new
-# deep-clean issue listing them once there are at least $DEEP_CLEAN_EVERY (default 5).
+# Counts PRs merged since the last deep clean: the newer of the last deep-clean issue
+# and the last merged deep-clean PR, so an early clean resets the count too. With --open,
+# opens a new deep-clean issue listing them once there are at least $DEEP_CLEAN_EVERY (default 5).
 # Needs the GitHub CLI (gh) signed in, or GH_TOKEN in CI.
 set -e
 EVERY=${DEEP_CLEAN_EVERY:-5}
@@ -12,7 +13,10 @@ if [ "$(gh issue list --label "$LABEL" --state open --json number --jq length)" 
 fi
 
 base=$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)
-since=$(gh issue list --label "$LABEL" --state all --limit 1 --json createdAt --jq '.[0].createdAt // "1970-01-01T00:00:00Z"')
+issue_at=$(gh issue list --label "$LABEL" --state all --limit 1 --json createdAt --jq '.[0].createdAt // "1970-01-01T00:00:00Z"')
+pr_at=$(gh pr list --label "$LABEL" --state merged --limit 50 --json mergedAt --jq 'map(.mergedAt) | max // "1970-01-01T00:00:00Z"')
+# ISO-8601 UTC timestamps sort as text.
+since=$(printf '%s\n%s\n' "$issue_at" "$pr_at" | sort | tail -n 1)
 # Deep-clean PRs themselves do not count toward the next one.
 prs=$(gh pr list --state merged --base "$base" --limit 200 --json number,title,mergedAt,labels --jq \
   ".[] | select(.mergedAt > \"$since\" and ([.labels[].name] | index(\"$LABEL\") | not)) | \"- #\(.number) \(.title)\"")
