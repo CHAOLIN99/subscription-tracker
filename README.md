@@ -2,7 +2,7 @@
 
 A phone app for iOS and Android that reminds you **before** a subscription renews or a free trial turns into a paid plan.
 
-**Status:** the MVP works on the iOS Simulator and the Android emulator. Store builds (TestFlight and Play internal testing) come next.
+**Status:** the MVP works on the iOS Simulator and the Android emulator. Next: calendar (`.ics`) export and an Android APK on GitHub Releases, with no store fees.
 
 <table>
   <tr>
@@ -53,7 +53,7 @@ SQLite --> reminder-engine --> syncNotifications() --> OS notifications
 
 ## Decisions and trade-offs
 
-- **Local notifications over push.** No server, and reminders fire with no internet. This is also what lets the store listing say "Data not collected".
+- **Local notifications over push.** No server, and reminders fire with no internet. This is also what lets the app say "Data not collected".
 - **Data on the device (SQLite).** Offline, no account. The cost is no sync between phones; cloud backup is a later item.
 - **No exact alarms on Android.** Requesting the exact-alarm permission is restricted on Android 12+, and a reminder a few minutes late is fine.
 - **No stored derived dates.** Storing the next charge date would drift from the cycle rules; recomputing it keeps one source of truth and makes the month-end cases testable.
@@ -84,7 +84,7 @@ AI-assisted: written with Claude Code agents, with work routed by difficulty (Ha
 
 ## What's next
 
-- Store builds: TestFlight and Google Play internal testing
+- Calendar (`.ics`) export and an Android APK on GitHub Releases
 - Home-screen widget showing the next renewal
 - A one-time "Pro" unlock through RevenueCat
 - Optional iCloud or Google Drive backup
