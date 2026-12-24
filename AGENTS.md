@@ -27,7 +27,7 @@ Layout: `apps/mobile/` (Expo Router screens in `app/`, `src/db`; `src/notificati
 
 ## Architecture rules
 
-1. **The engine is pure.** `packages/reminder-engine` imports no React, React Native, Expo or I/O; it takes data and `today` and returns data. It will be reused by other projects, so a platform import there is a bug. Every date edge case in `PLAN.md` §5 has a test.
+1. **The engine is pure.** `packages/reminder-engine` imports no React, React Native, Expo or I/O; it takes data (and `today` where dates matter) and returns data. It will be reused by other projects, so a platform import there is a bug. Every date edge case in `PLAN.md` §5 has a test.
 2. **Never store derived dates.** Store `firstChargeDate` + `cycle`; compute `nextChargeDate` every time. Dates are date-only strings (`"2026-01-31"`). Only a notification's `fireAt` becomes a local date-time, from the `reminderTime` setting.
 3. **Money is integer minor units.** `priceMinor: 1599` = 15.99 in `currency`. No floats for money. Totals are grouped by currency, never summed across currencies.
 4. **One function owns OS notifications.** Only `syncNotifications()` (`apps/mobile/src/notifications/`) schedules or cancels: it cancels all and reschedules the nearest ~60 from the engine. Screens change data, then call it.

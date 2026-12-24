@@ -41,7 +41,7 @@ subscription-tracker/
 │       └── e2e/                # Maestro flows
 ├── packages/
 │   └── reminder-engine/        # Pure TypeScript, no React Native code
-│       └── src/                # one file per function, tests alongside
+│       └── src/                # one file per public function, tests alongside
 ├── PLAN.md
 └── README.md
 ```
@@ -177,7 +177,7 @@ Accessibility: support Dynamic Type and font scaling, label buttons for screen r
 
 ## 10. Portfolio payoff
 
-- **Résumé line:** "Built a cross-platform (iOS/Android) subscription tracker in React Native/Expo with an offline-first SQLite store and a tested recurrence and reminder engine that works around the iOS 64-notification limit. The engine was later reused in two other products."
+- **Résumé line:** "Built a cross-platform (iOS/Android) subscription tracker in React Native/Expo with an offline-first SQLite store and a tested recurrence and reminder engine that works around the iOS 64-notification limit. The engine is designed to be reused in two other products."
 - **Interview stories:** date math edge cases, how the notification limits are handled, why the data stays on the device, how the engine was designed to be shared.
 - **Demo assets:** a GitHub Release APK link, a short screen recording, an architecture diagram in the README.
 
@@ -186,5 +186,4 @@ Accessibility: support Dynamic Type and font scaling, label buttons for screen r
 ## 11. Open questions
 
 - App name (it should be checked against both app stores)
-- Default currency and whether one person's subscriptions can be in several currencies (the plan supports it; the UI could hide it at first)
 - Whether to add store listings later (Google Play $25 once, Apple $99/yr) if the free route is not enough
