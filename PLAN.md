@@ -41,9 +41,7 @@ subscription-tracker/
 │       └── e2e/                # Maestro flows
 ├── packages/
 │   └── reminder-engine/        # Pure TypeScript, no React Native code
-│       ├── src/recurrence.ts   # next charge date math
-│       ├── src/reminders.ts    # which reminders to fire, when
-│       └── test/
+│       └── src/                # one file per function, tests alongside
 ├── PLAN.md
 └── README.md
 ```
@@ -112,9 +110,9 @@ Pure functions with no I/O, so they are easy to test:
 
 **Rescheduling algorithm** (`syncNotifications()`):
 
-1. Load active subscriptions and settings.
-2. `upcomingReminders(..., horizonDays: 90)` → take the first 60.
-3. Cancel all scheduled notifications, then schedule the new list, with IDs built from `subId + date`.
+1. Load subscriptions and settings.
+2. `upcomingReminders(..., horizonDays: 365)` → take the first 60 still in the future.
+3. Cancel all scheduled notifications, then schedule the new list, with IDs built from the subscription, fire time and kind.
 4. Run on: app start, app returning to foreground, any add/edit/delete, settings change, background task.
 
 ---
@@ -153,7 +151,7 @@ Accessibility: support Dynamic Type and font scaling, label buttons for screen r
 - [x] Maestro flow: add a trial, check the reminder is scheduled, mark it cancelled
 - Free distribution _(changed 2026-12-21: no store fees. App Store is $99/yr, Google Play $25 once)_:
   - [x] Calendar export: an `.ics` file with each active subscription's charges for the next 12 months as separate events, with an alert at each reminder offset and the reminder time. A trial's end date is an event too. Shared like the CSV export, with no network. Separate events rather than an `RRULE`, because `RRULE` skips short months instead of clamping (§5).
-  - [x] A signed release APK, built on the Mac with no EAS (`expo prebuild` + Gradle). The keystore stays out of git. `scripts/build-apk.sh` builds and signs it. Attach it to a GitHub Release. First check Android's current rules for installing apps from outside the Play Store.
+  - [x] A signed release APK, built on the Mac with no EAS (`expo prebuild` + Gradle). The keystore stays out of git. `scripts/build-apk.sh` builds and signs it. It is attached to a GitHub Release.
   - [x] README: how to install the APK; iPhone readers get the demo video
 - [x] README case study, screenshots, a 30-second demo video
 
@@ -173,7 +171,7 @@ Accessibility: support Dynamic Type and font scaling, label buttons for screen r
 - [ ] The monthly total is correct across mixed billing cycles
 - [ ] Engine test coverage ≥ 90%, and every §5 edge case has a test
 - [ ] The app works fully in airplane mode
-- [ ] Installable on Android from a GitHub Release; shown on iOS through the demo video
+- [x] Installable on Android from a GitHub Release; shown on iOS through the demo video
 
 ---
 
