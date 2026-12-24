@@ -79,6 +79,26 @@ describe('toIcs', () => {
     expect(dates(toIcs([yearly], settings, now))).toEqual(['20260115']);
   });
 
+  it('covers the last day of twelve months that include Feb 29', () => {
+    const yearly: Subscription = {
+      ...sub,
+      firstChargeDate: '2026-05-31',
+      cycle: { unit: 'year', every: 1 },
+    };
+    const ics = toIcs([yearly], settings, new Date(2027, 5, 1, 12));
+    expect(dates(ics)).toEqual(['20280531']);
+  });
+
+  it('does not repeat a yearly charge due today on Feb 29', () => {
+    const yearly: Subscription = {
+      ...sub,
+      firstChargeDate: '2028-02-29',
+      cycle: { unit: 'year', every: 1 },
+    };
+    const ics = toIcs([yearly], settings, new Date(2028, 1, 29, 12));
+    expect(dates(ics)).toEqual(['20280229']);
+  });
+
   it('writes one trial-end event when the first charge is the same day', () => {
     const ics = toIcs([{ ...sub, trialEndDate: '2026-01-31' }], settings, now);
     expect(dates(ics).filter((d) => d === '20260131')).toHaveLength(1);

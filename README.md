@@ -63,7 +63,7 @@ SQLite --> reminder-engine --> syncNotifications() --> OS notifications
 
 ## Testing
 
-- **Vitest.** The engine has 26 tests covering every edge case in PLAN.md section 5: month-end clamping, Feb 29, reminders already in the past, trials ending today, cancelled subscriptions and DST. The app has 97.
+- **Vitest.** The engine has 26 tests covering every edge case in PLAN.md section 5: month-end clamping, Feb 29, reminders already in the past, trials ending today, cancelled subscriptions and DST. The app has 99.
 - **Maestro.** `apps/mobile/e2e/trial.yaml` runs on both platforms: add a trial, assert the reminder the OS actually holds, then cancel it.
 - **`pnpm verify`** adds lint, typecheck, Prettier, knip (dead code), jscpd (duplication) and the agent-docs line budget. CI runs it on every PR.
 

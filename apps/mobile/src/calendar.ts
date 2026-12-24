@@ -1,10 +1,8 @@
-import { upcomingReminders } from 'reminder-engine';
+import { nextChargeDate, upcomingReminders } from 'reminder-engine';
 import type { Reminder, Settings, Subscription } from 'reminder-engine';
-import { todayLocal } from './dates';
+import { daysUntil, todayLocal } from './dates';
 import { formatMoney } from './money';
 
-// Today plus 364 days: twelve months without repeating a yearly charge due today.
-const HORIZON_DAYS = 364;
 const MAX_LINE_BYTES = 75;
 
 const escapeText = (text: string) =>
@@ -27,7 +25,7 @@ function fold(line: string): string {
   return folded;
 }
 
-// Offset from the event's midnight start. Whole days stay days, so a DST change does not move the alert.
+// Offset from the event's midnight start. Whole days stay days, so only a DST change on the alert's own day can shift it.
 function trigger(daysBefore: number, reminderTime: string): string {
   const [h = 0, m = 0] = reminderTime.split(':').map(Number);
   const minutes = h * 60 + m - daysBefore * 1440;
@@ -71,6 +69,19 @@ function toEvent(
   ];
 }
 
+// Ends the day before a yearly charge due today would repeat, so leap years are covered too.
+function twelveMonths(sub: Subscription, now: Date): number {
+  const today = todayLocal(now);
+  const tomorrow = todayLocal(
+    new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1),
+  );
+  const anniversary = nextChargeDate(
+    { ...sub, firstChargeDate: today, cycle: { unit: 'year', every: 1 } },
+    tomorrow,
+  );
+  return daysUntil(today, anniversary) - 1;
+}
+
 // One event per charge, not an RRULE: RRULE skips short months instead of clamping to their last day.
 export function toIcs(
   subs: Subscription[],
@@ -84,7 +95,7 @@ export function toIcs(
       [{ ...sub, remindDaysBefore: [0] }],
       settings,
       todayLocal(now),
-      HORIZON_DAYS,
+      twelveMonths(sub, now),
     ).flatMap(({ fireAt, kind }) =>
       toEvent(sub, fireAt.slice(0, 10), kind, settings.reminderTime, stamp),
     ),
