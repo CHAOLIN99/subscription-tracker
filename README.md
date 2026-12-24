@@ -67,6 +67,14 @@ SQLite --> reminder-engine --> syncNotifications() --> OS notifications
 - **Maestro.** `apps/mobile/e2e/trial.yaml` runs on both platforms: add a trial, assert the reminder the OS actually holds, then cancel it.
 - **`pnpm verify`** adds lint, typecheck, Prettier, knip (dead code), jscpd (duplication) and the agent-docs line budget. CI runs it on every PR.
 
+## Install it
+
+**Android:** download `subscription-tracker.apk` from the [latest release](https://github.com/CHAOLIN99/subscription-tracker/releases/latest), open it, and allow installs from your browser or file manager when Android asks.
+
+The app is not on Google Play and its developer is not registered with Google. Android's [developer verification](https://developer.android.com/developer-verification/guides) blocks a normal install of such apps in Brazil, Indonesia, Singapore and Thailand from September 30, 2026, and Google plans to extend it to other countries in 2027. There, install with `adb install subscription-tracker.apk` or use Android's advanced flow for unverified developers.
+
+**iPhone:** there is no download, because sharing one needs a paid Apple developer account. Watch the [demo video](docs/demo.mp4), or run it on the iOS Simulator as below.
+
 ## Run it
 
 ```bash
@@ -75,6 +83,7 @@ pnpm --filter mobile ios        # iOS Simulator (needs Xcode, CocoaPods)
 pnpm --filter mobile android    # Android emulator (needs ANDROID_HOME)
 pnpm verify                     # checks and unit tests
 pnpm --filter mobile e2e        # Maestro, needs a booted device
+sh scripts/build-apk.sh <keystore>  # signed release APK, no EAS (needs ANDROID_HOME, JDK 21)
 ```
 
 `docs/demo/seed.yaml` regenerates the screenshot data: `maestro test docs/demo/seed.yaml`.

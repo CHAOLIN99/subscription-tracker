@@ -153,7 +153,7 @@ Accessibility: support Dynamic Type and font scaling, label buttons for screen r
 - [x] Maestro flow: add a trial, check the reminder is scheduled, mark it cancelled
 - Free distribution _(changed 2026-12-21: no store fees. App Store is $99/yr, Google Play $25 once)_:
   - [x] Calendar export: an `.ics` file with each active subscription's charges for the next 12 months as separate events, with an alert at each reminder offset and the reminder time. A trial's end date is an event too. Shared like the CSV export, with no network. Separate events rather than an `RRULE`, because `RRULE` skips short months instead of clamping (§5).
-  - [ ] A signed release APK, built on the Mac with no EAS (`expo prebuild` + Gradle). The keystore stays out of git. Attach it to a GitHub Release. First check Android's current rules for installing apps from outside the Play Store.
+  - [ ] A signed release APK, built on the Mac with no EAS (`expo prebuild` + Gradle). The keystore stays out of git. `scripts/build-apk.sh` builds and signs it. Attach it to a GitHub Release. First check Android's current rules for installing apps from outside the Play Store.
   - [ ] README: how to install the APK; iPhone readers get the demo video
 - [x] README case study, screenshots, a 30-second demo video
 
