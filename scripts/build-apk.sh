@@ -5,12 +5,19 @@ set -eu
 
 [ $# -eq 1 ] || { echo "usage: sh scripts/build-apk.sh <keystore>" >&2; exit 2; }
 : "${ANDROID_HOME:?set ANDROID_HOME to the Android SDK}"
-keystore=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
+keystore=$(cd "$(dirname "$1")" && pwd -P)/$(basename "$1")
 [ -f "$keystore" ] || { echo "No keystore at $keystore" >&2; exit 1; }
 
-cd "$(dirname "$0")/../apps/mobile"
+cd "$(dirname "$0")/.."
+# prebuild --clean deletes apps/mobile/android, and a lost key means no more updates for installed apps.
+case $keystore in
+  "$(pwd -P)"/*) echo "Keep the keystore outside the repo" >&2; exit 1 ;;
+esac
+
+cd apps/mobile
 apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
 out=dist/subscription-tracker.apk
+rm -f "$out" # A failed build must not leave an old APK to upload.
 
 npx expo prebuild --platform android --clean --no-install
 # Phones are ARM; leaving out x86 roughly halves the download.
