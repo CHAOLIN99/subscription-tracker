@@ -2,7 +2,14 @@ import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, Linking, StyleSheet, Text, View } from 'react-native';
-import { getSettings, listSubscriptions, updateSettings, useDb } from '@/db';
+import {
+  getSettings,
+  listSubscriptions,
+  updateSettings,
+  useDb,
+  type Db,
+} from '@/db';
+import { toIcs } from '@/calendar';
 import { toCsv, toJson } from '@/export';
 import {
   toSettingsForm,
@@ -30,6 +37,21 @@ const PERMISSION_LABEL: Record<PermissionState, string> = {
   'not-allowed': 'Not allowed',
   'not-asked': 'Not asked',
 };
+
+const EXPORTS = {
+  csv: { label: 'Export CSV', mimeType: 'text/csv' },
+  json: { label: 'Export JSON', mimeType: 'application/json' },
+  ics: { label: 'Export calendar', mimeType: 'text/calendar' },
+};
+type ExportKind = keyof typeof EXPORTS;
+const EXPORT_KINDS: ExportKind[] = ['csv', 'json', 'ics'];
+
+async function exportText(db: Db, kind: ExportKind): Promise<string> {
+  const subs = await listSubscriptions(db);
+  if (kind === 'csv') return toCsv(subs);
+  if (kind === 'json') return toJson(subs);
+  return toIcs(subs, await getSettings(db), new Date());
+}
 
 const FIELDS: {
   key: keyof SettingsFormValues;
@@ -96,18 +118,18 @@ function SettingsForm(props: {
       return 'Saved.';
     });
 
-  const exportAs = (kind: 'csv' | 'json') =>
+  const exportAs = (kind: ExportKind) =>
     attempt(async () => {
-      const subs = await listSubscriptions(db);
+      const text = await exportText(db, kind);
       const file = new File(Paths.cache, `subscriptions.${kind}`);
       file.create({ overwrite: true });
-      await file.write(kind === 'csv' ? toCsv(subs) : toJson(subs));
+      await file.write(text);
       if (!(await Sharing.isAvailableAsync())) {
         throw new Error('Sharing is not available on this device.');
       }
       await Sharing.shareAsync(file.uri, {
-        mimeType: kind === 'csv' ? 'text/csv' : 'application/json',
-        dialogTitle: `Export ${kind.toUpperCase()}`,
+        mimeType: EXPORTS[kind].mimeType,
+        dialogTitle: EXPORTS[kind].label,
       });
       return undefined;
     });
@@ -175,18 +197,15 @@ function SettingsForm(props: {
       <Text accessibilityRole="header" style={styles.heading}>
         Export
       </Text>
-      <Button
-        label="Export CSV"
-        onPress={() => {
-          void exportAs('csv');
-        }}
-      />
-      <Button
-        label="Export JSON"
-        onPress={() => {
-          void exportAs('json');
-        }}
-      />
+      {EXPORT_KINDS.map((kind) => (
+        <Button
+          key={kind}
+          label={EXPORTS[kind].label}
+          onPress={() => {
+            void exportAs(kind);
+          }}
+        />
+      ))}
     </View>
   );
 }

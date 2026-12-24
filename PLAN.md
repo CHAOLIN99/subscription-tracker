@@ -124,7 +124,7 @@ Pure functions with no I/O, so they are easy to test:
 1. **Home**: the monthly total at the top, then an "Upcoming" list sorted by next charge date. Trials get a badge ("Trial ends in 2 days"), and anything due within 3 days is highlighted.
 2. **Add/Edit**: name, price, currency, cycle, first charge date, optional trial end date, cancel link, reminder offsets. Common services can be picked from a short preset list to fill the form quickly.
 3. **Detail**: next charge date, total paid per year, an **"Open cancel page"** button, and **"I cancelled it"**.
-4. **Settings**: reminder time, default offsets, display currency, export to CSV/JSON, notification permission status.
+4. **Settings**: reminder time, default offsets, display currency, export to CSV/JSON/calendar (`.ics`), notification permission status.
 
 Accessibility: support Dynamic Type and font scaling, label buttons for screen readers, and never show information by color alone.
 
@@ -152,7 +152,7 @@ Accessibility: support Dynamic Type and font scaling, label buttons for screen r
 - [x] Settings screen, CSV/JSON export, presets, empty states, dark mode
 - [x] Maestro flow: add a trial, check the reminder is scheduled, mark it cancelled
 - Free distribution _(changed 2026-12-21: no store fees. App Store is $99/yr, Google Play $25 once)_:
-  - [ ] Calendar export: an `.ics` file with each active subscription's charges for the next 12 months as separate events, with an alert at each reminder offset and the reminder time. Shared like the CSV export, with no network. Separate events rather than an `RRULE`, because `RRULE` skips short months instead of clamping (§5).
+  - [x] Calendar export: an `.ics` file with each active subscription's charges for the next 12 months as separate events, with an alert at each reminder offset and the reminder time. A trial's end date is an event too. Shared like the CSV export, with no network. Separate events rather than an `RRULE`, because `RRULE` skips short months instead of clamping (§5).
   - [ ] A signed release APK, built on the Mac with no EAS (`expo prebuild` + Gradle). The keystore stays out of git. Attach it to a GitHub Release. First check Android's current rules for installing apps from outside the Play Store.
   - [ ] README: how to install the APK; iPhone readers get the demo video
 - [x] README case study, screenshots, a 30-second demo video

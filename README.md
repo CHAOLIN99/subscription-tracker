@@ -2,7 +2,7 @@
 
 A phone app for iOS and Android that reminds you **before** a subscription renews or a free trial turns into a paid plan.
 
-**Status:** the MVP works on the iOS Simulator and the Android emulator. Next: calendar (`.ics`) export and an Android APK on GitHub Releases, with no store fees.
+**Status:** the MVP works on the iOS Simulator and the Android emulator. Next: an Android APK on GitHub Releases, with no store fees.
 
 <table>
   <tr>
@@ -28,6 +28,7 @@ People lose money on subscriptions they forget about. A CNET/YouGov survey (2025
 - The next reminder shown on each subscription
 - A one-tap link to the cancel page
 - CSV and JSON export
+- Calendar export: an `.ics` file with the next 12 months of charges and trial ends, with alerts
 - Dark mode
 - Fully offline: no account, no analytics, no network calls
 
@@ -62,7 +63,7 @@ SQLite --> reminder-engine --> syncNotifications() --> OS notifications
 
 ## Testing
 
-- **Vitest.** The engine has 26 tests covering every edge case in PLAN.md section 5: month-end clamping, Feb 29, reminders already in the past, trials ending today, cancelled subscriptions and DST. The app has 83.
+- **Vitest.** The engine has 26 tests covering every edge case in PLAN.md section 5: month-end clamping, Feb 29, reminders already in the past, trials ending today, cancelled subscriptions and DST. The app has 99.
 - **Maestro.** `apps/mobile/e2e/trial.yaml` runs on both platforms: add a trial, assert the reminder the OS actually holds, then cancel it.
 - **`pnpm verify`** adds lint, typecheck, Prettier, knip (dead code), jscpd (duplication) and the agent-docs line budget. CI runs it on every PR.
 
@@ -84,7 +85,7 @@ AI-assisted: written with Claude Code agents, with work routed by difficulty (Ha
 
 ## What's next
 
-- Calendar (`.ics`) export and an Android APK on GitHub Releases
+- An Android APK on GitHub Releases
 - Home-screen widget showing the next renewal
 - A one-time "Pro" unlock through RevenueCat
 - Optional iCloud or Google Drive backup
