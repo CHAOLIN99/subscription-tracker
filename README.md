@@ -90,7 +90,7 @@ sh scripts/build-apk.sh <keystore>  # signed release APK, no EAS (needs ANDROID_
 
 ## How it was built
 
-AI-assisted: written with Claude Code agents, with work routed by difficulty (Haiku for routine code, Sonnet for features and the engine, Opus for planning and architecture). Every step of [PLAN.md](PLAN.md) is its own PR, reviewed by a separate agent and squash-merged after CI passes. A deep clean runs every 5 merged PRs. The rules the agents follow are in [AGENTS.md](AGENTS.md).
+AI-assisted: written with Claude Code agents, with work routed by difficulty (Haiku for routine code, Sonnet for features and the engine, Opus for planning and architecture). Every step of [PLAN.md](PLAN.md) is its own PR, reviewed by a separate agent and squash-merged after CI passes. A deep clean runs every 3 merged PRs. The rules the agents follow are in [AGENTS.md](AGENTS.md).
 
 ## What's next
 
