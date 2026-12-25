@@ -60,7 +60,7 @@ Default tiers come from the owner's global playbook (`~/Desktop/agent-playbook.m
 - Least code that does the task: no unrequested features, no abstractions for one-time code, no handling for cases that can't happen. Search for an existing helper first; match the surrounding style.
 - Comments explain why; no history narration ("now", "fixed", "Step 1"). Delete dead code and docs that no longer match.
 - Never weaken or delete a test, lint rule or check to make it pass; never `--no-verify`.
-- Context: `.claude/settings.json` sets `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=30`, so sessions auto-compact at 30% context; past that, recalling old context wastes tokens. Finish or hand off the current step before then.
+- Context: `.claude/settings.json` sets `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40`, so sessions auto-compact at 40% context; past that, recalling old context wastes tokens. Finish or hand off the current step before then.
 
 ## Merging: one step = one PR
 
@@ -69,9 +69,9 @@ Default tiers come from the owner's global playbook (`~/Desktop/agent-playbook.m
 - Merge only when `pnpm verify` and CI pass and a separate reviewer agent approved. Always squash merge: `gh pr merge --squash --delete-branch` (the repo allows nothing else).
 - PR body follows the template: verification receipts, what was NOT checked, AI assistance.
 
-## Deep clean (every 5 merged PRs)
+## Deep clean (every 3 merged PRs)
 
-`.github/workflows/deep-clean.yml` opens a `deep-clean` issue after every 5th merged PR, listing them. Run it as one PR that closes the issue, following [docs/deep-clean.md](docs/deep-clean.md).
+`.github/workflows/deep-clean.yml` opens a `deep-clean` issue after every 3rd merged PR, listing them. Run it as one PR that closes the issue, following [docs/deep-clean.md](docs/deep-clean.md).
 
 ## Stop and ask first
 
