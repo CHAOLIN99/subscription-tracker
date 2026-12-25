@@ -2,7 +2,7 @@
 
 A phone app for iOS and Android that reminds you **before** a subscription renews or a free trial turns into a paid plan.
 
-**Status:** the MVP works on the iOS Simulator and the Android emulator. Next: an Android APK on GitHub Releases, with no store fees.
+**Status:** v1.0.0 is [out for Android](https://github.com/CHAOLIN99/subscription-tracker/releases/latest). Tested on the iOS Simulator and an Android emulator, not yet on a physical phone.
 
 <table>
   <tr>
@@ -40,7 +40,7 @@ SQLite --> reminder-engine --> syncNotifications() --> OS notifications
                                 the nearest 60)
 ```
 
-**The engine.** `packages/reminder-engine` is pure TypeScript with no React, Expo or I/O. It exports `nextChargeDate`, `upcomingReminders` and `monthlyTotal`; each takes data and `today` and returns data, so it is tested without a device.
+**The engine.** `packages/reminder-engine` is pure TypeScript with no React, Expo or I/O. It exports `nextChargeDate`, `upcomingReminders` and `monthlyTotal`; each takes data (and `today` where dates matter) and returns data, so it is tested without a device.
 
 - Dates are date-only strings (`"2026-01-31"`). Only a notification's `fireAt` becomes a local date-time.
 - Only `firstChargeDate` and the cycle are stored. The next charge is computed every time, never saved.
@@ -94,7 +94,6 @@ AI-assisted: written with Claude Code agents, with work routed by difficulty (Ha
 
 ## What's next
 
-- An Android APK on GitHub Releases
 - Home-screen widget showing the next renewal
 - A one-time "Pro" unlock through RevenueCat
 - Optional iCloud or Google Drive backup
